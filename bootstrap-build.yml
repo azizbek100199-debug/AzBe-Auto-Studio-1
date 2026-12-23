@@ -1,0 +1,48 @@
+name: AzBe Auto Studio - Loyihani tekshirish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    name: ZIP loyihasini tekshirish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repozitoriyni yuklash
+        uses: actions/checkout@v4
+
+      - name: ZIP arxivni topish
+        shell: bash
+        run: |
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "XATO: ZIP fayl topilmadi!"
+            exit 1
+          fi
+
+          echo "ZIP_FILE=$ZIP_FILE" >> "$GITHUB_ENV"
+          echo "Topilgan arxiv: $ZIP_FILE"
+
+      - name: Arxivni ochish
+        run: |
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+
+      - name: Loyiha tarkibini tekshirish
+        shell: bash
+        run: |
+          echo "=== LOYIHA FAYLLARI ==="
+          find extracted -maxdepth 5 -type f | sort | head -n 250
+
+          echo "=== YIG'ISH KONFIGURATSIYALARI ==="
+          find extracted -type f \( \
+            -name "pubspec.yaml" -o \
+            -name "*.spec" -o \
+            -name "build.ps1" -o \
+            -name "*.iss" \
+          \) -print
